@@ -1,0 +1,278 @@
+TASK 1:
+
+Network 1:
+This seems to be a poisson distribution since we can see that most nodes have
+the same degree. The bump in the degree distribution in a log-log graph shows that. 
+Average Degree: 10.0
+There seems to be cutoffs at degree 3 and 21.
+
+Network 2:
+Poisson distribution as well for the same reasons as above.
+Average Degree: 10.00020000400008
+
+Network 3:
+his is a scale-free network since the degree distribution is (sort of) a straight
+line in a log-log graph. This seems to break down at higher degrees.
+Degree Exponent: 2.0270421594012933 or looking at the tilt to be about -2, it has a degree of ~2.
+
+Network 4:
+This is a star graph.
+It seems there are only nodes of degree 1 and 499. Its likely one node with 499 neighbors that are leafs, 
+which would explain why the clustering coefficient is 0 as well. since C(v)=(2⋅number of edges between neighbors of v​)/(k(v)⋅(k(v)−1))
+
+Network 5:
+There is no degree distribution, every node has a degree of 7.
+This could be a regular graph, or it could be something else special with only nodes of degree 7?
+
+Network 6:
+There is also no degree distribution, every node has a degree of 49.
+but the clustering coefficient is 1. This could be a complete graph with 50 nodes.
+
+Network 7:
+This seems to be a scale-free network with the same explanations as above.
+Degree Exponent: 0.9062601679014357 or looking at the tilt to be about -1.33, it has a degree of ~1.33.
+
+Network 8:
+This looks like a poisson network with the same reasons as above, the bump.
+Average Degree: 5.998
+
+TASK 2:
+The sampling is not quite uniform. The first node is chosen at random
+however, the neighbouring nodes to form the triangle are chosen based on the random node's neighbours,
+so more popular nodes have a higher chance at being picked since they are part of more nodes' neighbours.
+Thus, some nodes will be part of the sample more than the others.
+
+signed network:
+  Nodes:                    131828
+  Edges:                    711210
+  Zero Deg Nodes:           248
+  Zero InDeg Nodes:         248
+  Zero OutDeg Nodes:        248
+  NonZero In-Out Deg Nodes: 131580
+  Unique directed edges:    1422420
+  Unique undirected edges:  711210
+  Self Edges:               0
+  BiDir Edges:              1422420
+  Closed triangles:         4910076
+  Open triangles:           167463239
+  Frac. of closed triads:   0.028485
+  Connected component size: 0.903678
+  Strong conn. comp. size:  0.903678
+  Approx. full diameter:    12
+  90% effective diameter:  4.813968
+signed network:
+  Nodes:                    131828
+  Edges:                    589888
+  Zero Deg Nodes:           17718
+  Zero InDeg Nodes:         17718
+  Zero OutDeg Nodes:        17718
+  NonZero In-Out Deg Nodes: 114110
+  Unique directed edges:    1179776
+  Unique undirected edges:  589888
+  Self Edges:               0
+  BiDir Edges:              1179776
+  Closed triangles:         3939584
+  Open triangles:           115724250
+  Frac. of closed triads:   0.032922
+  Connected component size: 0.763358
+  Strong conn. comp. size:  0.763358
+  Approx. full diameter:    12
+  90% effective diameter:  5.233978
+signed network:
+  Nodes:                    131828
+  Edges:                    118619
+  Zero Deg Nodes:           88776
+  Zero InDeg Nodes:         88776
+  Zero OutDeg Nodes:        88776
+  NonZero In-Out Deg Nodes: 43052
+  Unique directed edges:    237238
+  Unique undirected edges:  118619
+  Self Edges:               0
+  BiDir Edges:              237238
+  Closed triangles:         55756
+  Open triangles:           15224389
+  Frac. of closed triads:   0.003649
+  Connected component size: 0.284431
+  Strong conn. comp. size:  0.284431
+  Approx. full diameter:    11
+  90% effective diameter:  4.921538
+total number of edges: 840799
+number of inconsistent edges: 2703
+
+thus, the fraction of postive and negative links are
+Negative: 118619/(118619+589888) = about 0.1674210699 which is about 16.742%
+Positive: 589888/(118619+589888) = about 0.8325789301 which is about 83.257%
+
+The structural balance seems to hold for this network since almost all of the sampled triangles
+are strongly balanced.
+
+
+TASK 3:
+
+N=1000 vs N=100000
+
+--- circle network ---
+Effective Diameter
+Before Rewiring:
+224.75
+Randomizing edges (1000, 2000)...
+  total 400k switchings attempted, 3k skiped  [0.08s]
+After Rewiring:
+6.605987349134797
+
+VS
+
+--- circle network ---
+Before Rewiring:
+2249.75
+Randomizing edges (10000, 20000)...
+  total 4000k switchings attempted, 3k skiped  [1.57s]
+After Rewiring:
+8.67568669631247
+
+Increment Factor (Before Rewiring): 2249.75/224.75 = 10.0100111235
+Increment Factor (After Rewiring): 8.67568669631247/6.605987349134797 = 1.31330658655
+
+
+--- WS 0.01 ---
+Effective Diameter
+Before Rewiring:
+44.48736808442597
+Randomizing edges (1000, 2000)...
+  total 400k switchings attempted, 3k skiped  [0.07s]
+After Rewiring:
+6.587930743401677
+VS
+--- WS 0.01 ---
+74.54564533053515
+Randomizing edges (10000, 20000)...
+  total 4000k switchings attempted, 3k skiped  [1.46s]
+8.673009725155811
+
+Increment Factor (Before Rewiring): 74.54564533053515/44.48736808442597 = 1.6756586991
+Increment Factor (After Rewiring): 8.673009725155811/6.587930743401677 = 1.31649983325
+
+--- WS 0.1 ---
+Effective Diameter
+Before Rewiring:
+11.645834305717619
+Randomizing edges (1000, 2000)...
+  total 400k switchings attempted, 3k skiped  [0.08s]
+After Rewiring:
+6.559565323169248
+VS
+--- WS 0.1 ---
+14.694526933988088
+Randomizing edges (10000, 20000)...
+  total 4000k switchings attempted, 3k skiped  [1.25s]
+8.59074329957389
+
+Increment Factor (Before Rewiring): 14.694526933988088/11.645834305717619 = 1.26178396053
+Increment Factor (After Rewiring): 8.59074329957389/14.694526933988088 = 0.584621971035
+
+--- scale-free ---
+1000 nodes, 4279 edges
+ configuration model: iter 2107: edges: 1954, left: 3241
+scale-free:
+  Nodes:                    1000
+  Edges:                    1917
+  Zero Deg Nodes:           0
+  Zero InDeg Nodes:         0
+  Zero OutDeg Nodes:        0
+  NonZero In-Out Deg Nodes: 1000
+sh: 1: gnuplot: not found
+sh: 1: gnuplot: not found
+sh: 1: /usr/bin/gnuplot: not found
+[../../snap/glib-core/gnuplot.cpp:892] Cannot find GnuPlot (gnuplot) for plot inDeg.scale-free.plt. Set the $$PATH variable or TGnuPlot::GnuPlotPath. (/usr/bin)
+Effective Diameter
+Before Rewiring:
+4.575930980106744
+Randomizing edges (1000, 1917)...
+  total 383k switchings attempted, 84k skiped  [0.05s]
+After Rewiring:
+4.625272398023387
+VS
+--- scale-free ---
+10000 nodes, 44892 edges
+ configuration model: iter 22001: edges: 21539, left: 44422
+scale-free:
+  Nodes:                    10000
+  Edges:                    21674
+  Zero Deg Nodes:           0
+  Zero InDeg Nodes:         0
+  Zero OutDeg Nodes:        0
+  NonZero In-Out Deg Nodes: 10000
+sh: 1: gnuplot: not found
+sh: 1: gnuplot: not found
+sh: 1: /usr/bin/gnuplot: not found
+[../../snap/glib-core/gnuplot.cpp:892] Cannot find GnuPlot (gnuplot) for plot inDeg.scale-free.plt. Set the $$PATH variable or TGnuPlot::GnuPlotPath. (/usr/bin)
+4.899474973253164
+Randomizing edges (10000, 21674)...
+  total 4334k switchings attempted, 418k skiped  [1.18s]
+4.8399720774701676
+
+Increment Factor (Before Rewiring): 4.899474973253164/4.575930980106744 = 
+Increment Factor (After Rewiring): 4.8399720774701676/4.625272398023387 = 
+
+--- amazon ---
+amazon:
+  Nodes:                    262111
+  Edges:                    899792
+  Zero Deg Nodes:           0
+  Zero InDeg Nodes:         0
+  Zero OutDeg Nodes:        0
+  NonZero In-Out Deg Nodes: 262111
+sh: 1: gnuplot: not found
+sh: 1: /usr/bin/gnuplot: not found
+[../../snap/glib-core/gnuplot.cpp:892] Cannot find GnuPlot (gnuplot) for plot inDeg.amazon.plt. Set the $$PATH variable or TGnuPlot::GnuPlotPath. (/usr/bin)
+Effective Diameter
+Before Rewiring:
+10.713511010776742
+Randomizing edges (262111, 899792)...
+  total 179958k switchings attempted, 30k skiped  [01m50s]
+After Rewiring:
+6.692216420097873
+
+c and d seem to have the small world property and b seems to aquire it with rewirings. In the
+case of the scale-free network (d) this can be explained by the existance of hubs, i.e
+power laws. In the case of b and c, they are Watts-Strogatz networks which always produce
+small-world networks. The amazon network seems to be a small-world which seems reasonable
+since there exists "hubs" in that network.
+
+TASK 4:
+
+For collaboration.edgelist.txt
+
+Ek= 22.058123481629725
+Ck= 19256782.66274441
+Vk= 143755626.66280732
+degree correlation coefficient:  0.1339549839528233
+Randomizing edges (23133, 93439)...
+  total 18687k switchings attempted, 101k skiped  [8.65s]
+Ek= 22.058123481629725
+Ck= -42195.337257417166
+Vk= 143755626.66280204
+degree correlation coefficient:  -0.0002935212919101382
+
+there is a slight correlation, assortative before rewiring since the degree correlation coefficient is 0.1339549839528233, meaning that high degree nodes tend to have edges with high degree nodes, slightly more than normally.
+After rewiring, this is no longer the case since the degree correlation coefficient is low at -0.0002935212919101382 which is close to 0. The negative also implies high degree with edge with low degree node.
+
+For a G(500, 100000) Poisson random network.
+Ek= 400.20329
+Ck= -73511.36481999721
+Vk= 16269682.635181597
+degree correlation coefficient:  -0.00451830355074266
+Randomizing edges (500, 100000)...
+  total 20000k switchings attempted, 19218k skiped  [2.57s]
+Ek= 400.20329
+Ck= -73523.36481999683
+Vk= 16269682.63518109
+degree correlation coefficient:  -0.004519041118909845
+
+The network is quite neutral both before and after rewiring with the degree correlation coefficient being close to 0.
+
+TASK 5:
+
+
+more about small world task 3 in "## barabasi chapter 4, table about small world definition, close end of it, box/table"
+Task 5: correlation matrix input into graphical lasso, can learn more and read up on this and the meaning and representation of the graph!!

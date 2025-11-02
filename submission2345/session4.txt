@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+TSKS33 Hands-on session 4, load data
+
+Erik G. Larsson 2020
+"""
+
+import snap
+from gen_data import genmod10star
+from gen_data import genLiveJournal
+import random
+import datetime
+
+
+S = 10000
+'''
+# -- load 10-star --
+G, h = genmod10star()
+
+print("10 Star Graph")
+
+# Task 1:
+N = G.GetNodes()
+sum = 0
+for node in G.Nodes():
+    sum += node.GetDeg()
+avg = sum/N
+print("Task 1 Average:", avg)
+
+# Task 2:
+uniform_sums = [0 for j in range(5)]
+for i in range(5):
+    random.seed(datetime.datetime.now().time())
+    sampling_list = random.choices(range(N), k=S)
+    for sample_node_id in sampling_list:
+        uniform_sums[i] += h[sample_node_id]
+    uniform_sums[i] /= S
+print(f"Uniform Sampling Results: {uniform_sums}")
+"""
+Result is quite stable and close to the true value.
+"""
+# Task 3:
+#print(G.GetNI(0))
+#print(G.GetNI(0).GetDeg())
+#print(G.GetNI(0).GetNbrNId(0))
+random_neighbour_sums = [0 for j in range(5)]
+for i in range(5):
+    random.seed(datetime.datetime.now().time())
+    sampling_list = random.choices(range(N), k=S)
+    for sample_node_id in sampling_list:
+        random_node_NI = G.GetNI(sample_node_id)
+        #random_node_NI_deg = random_node_NI.GetDeg()
+        #random_node_NI.GetNbrNId()
+        random_neighbour_sums[i] += h[random_node_NI.GetNbrNId(random.randint(0, random_node_NI.GetDeg()-1))]
+    random_neighbour_sums[i] /= S
+print(f"Random Neighbour Sampling Results: {random_neighbour_sums}")
+"""
+Value differs quite largely from the true value but is similar to the theoretical expected value given for debugging.
+The reason for the differ from the true value is because this method of sampling will be bias to certain nodes with more edges, since it has more neighbours and will end up bring the chosen neighbour more often and the data result will skew towards its value and its especially prominent in this 10 star since for 9 of the nodes, their neighbour is the centre and thus heavily skewed to whatever the centre has for its edge, in this case 9.
+The reason it can match the theoretical expected value would likely be because this issue is considered and brought into calculation so its more of (7/10)*9 + (2/10)*(11/2) + (1/10)*(11/9) = 7.522222 :))
+for i in range(10):
+    print(h[i])
+The variability of the results is also low, quite consistent
+"""
+
+# Task 4:
+
+def random_walk(G, h, node_NI):
+    #print(node_NI.GetDeg())
+    return G.GetNI(node_NI.GetNbrNId(random.randint(0, node_NI.GetDeg()-1)))
+
+#print(random_walk(G, h, G.GetNI(0)))
+
+random_walk_sums = [0 for j in range(5)]
+for i in range(5):
+    random.seed(datetime.datetime.now().time())
+    start_node = G.GetNI(random.randint(0, N-1))
+    cur_node = start_node
+    for j in range(S): ## steady state
+        cur_node = random_walk(G, h, cur_node)
+    for j in range(S):
+        cur_node = random_walk(G, h, cur_node)
+        random_walk_sums[i] += h[cur_node.GetId()]
+    random_walk_sums[i] /= S
+print(f"Uniform Random Walk Results: {random_walk_sums}")
+"""
+The value differs quite a bit from the True Value and is similar to the theoretical expected value.
+It makes sense since in this graph, almost every other step in the walk brings the walk back to the centre again and the result is skewed again, similar to the previous Task 3 situation.
+The theoretical expected value would likely have taken this into account and thus the value obtained is closer to this theoreticl expected value.
+"""
+
+# Task 5:
+
+def metropolis_hasting_walk(G, h, node_NI):
+    #print(node_NI.GetDeg())
+    possible_next_node_NI = G.GetNI(node_NI.GetNbrNId(random.randint(0, node_NI.GetDeg()-1)))
+    if node_NI.GetDeg() >= possible_next_node_NI.GetDeg():
+        return possible_next_node_NI
+    ## <= or < ?? continuous so doesnt really matter here but...???
+    if random.random() <= (node_NI.GetDeg()/possible_next_node_NI.GetDeg()):
+        return possible_next_node_NI
+    return node_NI
+
+#print(random_walk(G, h, G.GetNI(0)))
+
+metropolis_hasting_walk_sums = [0 for j in range(5)]
+for i in range(5):
+    random.seed(datetime.datetime.now().time())
+    start_node = G.GetNI(random.randint(0, N-1))
+    cur_node = start_node
+    for j in range(S): ## steady state
+        cur_node = metropolis_hasting_walk(G, h, cur_node)
+    for j in range(S):
+        cur_node = metropolis_hasting_walk(G, h, cur_node)
+        metropolis_hasting_walk_sums[i] += h[cur_node.GetId()]
+        #print(metropolis_hasting_walk_sums[i])
+    metropolis_hasting_walk_sums[i] /= S
+print(f"Metropolis-Hasting Walk Results: {metropolis_hasting_walk_sums}")
+
+"""
+It is closer to the true value, likely due to the metric used to determine whether to move or stay, is the same metric being measured here.
+It is also close to the theoretical value, probably due to these all being considered.
+The results are all quite consistent near the theoretical expected value.
+"""
+
+# Task 6:
+"""
+The numerical results shows greater values in Task 3 and 4, due to the bias and method of sampling as mentioned earlier.
+The type of graphs presented is a consideration, like tis 10 star shape should be more uniformly sampled without walks.
+Another consideration is the size of the graph, if the graph is huge, it would take considerable computational power to calculate the average so a good sampling could allow us to obtain a good estimate of the true value with much less computation.
+If no backtracking is allowed, there is a possiblity of being stuck on a leaf node. This could result in a bias skewing to the leaf node's data. Additionally, it could completely cut off an entire part of the graph if a part of the graph is singly linked.
+"""
+'''
+
+import numpy as np 
+import scipy
+
+G, h = genmod10star()
+## Theoretical values
+
+def getNbrIdList(node_iterator):
+    return [node_iterator.GetNbrNId(i) for i in range(node_iterator.GetDeg())]
+
+def get_theoretical_needs(G, h):
+    valid_node_ids = []
+    for node in G.Nodes():
+        valid_node_ids.append(node.GetId())
+    M = max(valid_node_ids)+1
+    N = G.GetNodes()
+    #A = scipy.sparse.csr_matrix((M, M))
+    A = None
+    """
+    print(A.shape)
+    print(A[0][1])
+    for node in G.Nodes():
+        cur_node_id = node.GetId()
+        for neighbour_node_id in getNbrIdList(node):
+            print(cur_node_id, neighbour_node_id)
+            A[cur_node_id][neighbour_node_id] = 1
+    """
+    return valid_node_ids, M, N, A
+
+# Random Neighbour of Random Node
+def theoretical_expected_random_neighbour_random_node(valid_node_ids, M, N, A, G, h):
+    expected_val = 0
+    for chosen_neighbour_node_id in valid_node_ids:
+        """
+        chance_of_getting_chosen_neighbour_node = 0
+        for from_random_initial_node in valid_node_ids:
+            chance_of_getting_chosen_neighbour_node += A[from_random_initial_node][chosen_neighbour_node_id]/G.GetNI(from_random_initial_node).GetDeg()
+        """
+        chance_of_getting_chosen_neighbour_node = sum([1/G.GetNI(from_random_initial_node_id).GetDeg() for from_random_initial_node_id in getNbrIdList(G.GetNI(chosen_neighbour_node_id))])
+        expected_val += chance_of_getting_chosen_neighbour_node*h[chosen_neighbour_node_id]
+    return expected_val/N
+
+# Random Walks
+def theoretical_expected_random_walk(valid_node_ids, M, N, A, G, h):
+    total_edges_in_graph = sum(G.GetNI(node_id).GetDeg() for node_id in valid_node_ids)
+    expected_val = 0
+    for node_id in valid_node_ids:
+        expected_val += (G.GetNI(node_id).GetDeg()/total_edges_in_graph) * h[node_id]
+    return expected_val
+
+def theoretical_expected_metropolis_hastings_walk(valid_node_ids, M, N, A, G, h):
+    expected_val = 0
+    for node_id in valid_node_ids:
+        expected_val += 1/N * h[node_id] ## vn = 1/N since using Metropolis-Hastings walk, based on the book "where 𝑣𝑛 are the stationary probabilities of the random walk (see Section 7.1.4). The only exception is when Metropolis-Hastings random walk is used, in which case 𝑣𝑛 = 1//𝑁 and the estimate is unbiased: E n ch𝑥i[naive] o = h𝑥i."
+    return expected_val
+"""
+valid_node_ids, M, N, A = get_theoretical_needs(G,h)
+
+print("theoretical_expected_random_neighbour_random_node:", theoretical_expected_random_neighbour_random_node(valid_node_ids, M, N, A, G, h))
+print("theoretical_expected_random_walk:", theoretical_expected_random_walk(valid_node_ids, M, N, A, G, h))
+print("theoretical_expected_metropolis_hastings_walk:", theoretical_expected_metropolis_hastings_walk(valid_node_ids, M, N, A, G, h))
+"""
+# -- load LiveJournal --
+G, h = genLiveJournal()
+
+print("Live Journal Graph")
+
+
+## Theoretical values
+
+valid_node_ids, M, N, A = get_theoretical_needs(G,h)
+
+print("theoretical_expected_random_neighbour_random_node:", theoretical_expected_random_neighbour_random_node(valid_node_ids, M, N, A, G, h))
+print("theoretical_expected_random_walk:", theoretical_expected_random_walk(valid_node_ids, M, N, A, G, h))
+print("theoretical_expected_metropolis_hastings_walk:", theoretical_expected_metropolis_hastings_walk(valid_node_ids, M, N, A, G, h))
+
+# Task 1:
+N = G.GetNodes()
+sum = 0
+for node in G.Nodes():
+    sum += h[node.GetId()]#node.GetDeg()
+avg = sum/N
+print("Task 1 Average:", avg)
+
+# Task 2:
+uniform_sums = [0 for j in range(5)]
+for i in range(5):
+    random.seed(datetime.datetime.now().time())
+    sampling_list = [G.GetRndNId() for i in range(S)] 
+    for sample_node_id in sampling_list:
+        uniform_sums[i] += h[sample_node_id]
+    uniform_sums[i] /= S
+print(f"Uniform Sampling Results: {uniform_sums}")
+
+
+# Task 3:
+
+random_neighbour_sums = [0 for j in range(5)]
+for i in range(5):
+    random.seed(datetime.datetime.now().time())
+    sampling_list = [G.GetRndNId() for i in range(S)] 
+    for sample_node_id in sampling_list:
+        random_node_NI = G.GetNI(sample_node_id)
+        random_neighbour_sums[i] += h[random_node_NI.GetNbrNId(random.randint(0, random_node_NI.GetDeg()-1))]
+    random_neighbour_sums[i] /= S
+print(f"Random Neighbour Sampling Results: {random_neighbour_sums}")
+
+# Task 4:
+
+def random_walk(G, h, node_NI):
+    return G.GetNI(node_NI.GetNbrNId(random.randint(0, node_NI.GetDeg()-1)))
+
+random_walk_sums = [0 for j in range(5)]
+for i in range(5):
+    random.seed(datetime.datetime.now().time())
+    start_node = G.GetNI(G.GetRndNId())
+    cur_node = start_node
+    for j in range(S): ## steady state
+        cur_node = random_walk(G, h, cur_node)
+    for j in range(S):
+        cur_node = random_walk(G, h, cur_node)
+        random_walk_sums[i] += h[cur_node.GetId()]
+    random_walk_sums[i] /= S
+print(f"Uniform Random Walk Results: {random_walk_sums}")
+
+# Task 5:
+
+def metropolis_hasting_walk(G, h, node_NI):
+    possible_next_node_NI = G.GetNI(node_NI.GetNbrNId(random.randint(0, node_NI.GetDeg()-1)))
+    if node_NI.GetDeg() >= possible_next_node_NI.GetDeg():
+        return possible_next_node_NI
+    ## <= or < ?? continuous so doesnt really matter here but...???
+    if random.random() <= (node_NI.GetDeg()/possible_next_node_NI.GetDeg()):
+        return possible_next_node_NI
+    return node_NI
+
+metropolis_hasting_walk_sums = [0 for j in range(5)]
+for i in range(5):
+    random.seed(datetime.datetime.now().time())
+    start_node = G.GetNI(random.randint(0, N-1))
+    cur_node = start_node
+    for j in range(S): ## steady state
+        cur_node = metropolis_hasting_walk(G, h, cur_node)
+    for j in range(S):
+        cur_node = metropolis_hasting_walk(G, h, cur_node)
+        metropolis_hasting_walk_sums[i] += h[cur_node.GetId()]
+        #print(metropolis_hasting_walk_sums[i])
+    metropolis_hasting_walk_sums[i] /= S
+print(f"Metropolis-Hasting Walk Results: {metropolis_hasting_walk_sums}")
+

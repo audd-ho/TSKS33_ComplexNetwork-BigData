@@ -1,0 +1,5 @@
+ssh -X audho681@ssh.edu.liu.se
+
+db:
+mysql -h mariadb.edu.liu.se -u audho681 -p audho681
+audho6814bc5

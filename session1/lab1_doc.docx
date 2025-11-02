@@ -1,0 +1,68 @@
+﻿Task 1:
+Nodes: 261
+Edges: 1426 => 1426 links as well
+
+Yes, you can see that there is a modularity class separation. There is also 2 main nodes with the most degree where others are around.
+
+Task 2:
+
+Poisson Network:                             Preferiential Attachment Network:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Shortest Paths:
+5
+5
+6
+4
+5
+4
+-1
+-1
+6
+6
+6
+6
+5
+6
+-1
+5
+6
+4
+7
+6
+6
+7
+6
+5
+The shortest path is around length 5 to 6 generally between two nodes when there are over 2 million nodes, thus i would say that the graph is either very strongly connected or that there are perhaps central nodes where every node to connected to. This presents the ”small-world” property.
+
+
+Task 3:
+
+Number of triangles 717719
+Number of connected triples 9120350
+Number of three-stars 143768700
+Execution Time 1 (Library): 0.42497897148132324 seconds
+
+Triangles Calculated: 717719.0
+Wedges Calculated: 9120350.0
+three-stars Calculated: 27487114.0
+Execution Time 2 (Calculated): 3.1189887523651123 seconds
+
+The library is much faster probably due to it being optimised and the calculated method requires matrix multiplication which is complex and time consuming.
+
